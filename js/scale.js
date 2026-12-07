@@ -5,8 +5,9 @@ import { t } from './i18n.js';
 
 // ---- Constants ----
 const SHOTS_NEEDED = 3;
-const TRIM_RATIO = 0.15;
-const MIN_NOTE_MS = 300;
+const TRIM_RATIO_FRONT = 0.20;
+const TRIM_RATIO_BACK = 0.10;
+const MIN_NOTE_MS = 450;
 const STABILIZE_MS = 150;
 
 // ---- State ----
@@ -237,8 +238,9 @@ function commitNote(now) {
   const dur = noteOnTime ? now - noteOnTime : 0;
   if (dur < MIN_NOTE_MS) { noteBuffer = []; noteOnTime = null; return; }
 
-  const trimCount = Math.floor(noteBuffer.length * TRIM_RATIO);
-  const trimmed = noteBuffer.slice(trimCount, Math.max(trimCount + 1, noteBuffer.length - trimCount));
+  const trimFront = Math.floor(noteBuffer.length * TRIM_RATIO_FRONT);
+  const trimBack = Math.floor(noteBuffer.length * TRIM_RATIO_BACK);
+  const trimmed = noteBuffer.slice(trimFront, Math.max(trimFront + 1, noteBuffer.length - trimBack));
   if (trimmed.length === 0) { noteBuffer = []; noteOnTime = null; return; }
 
   const avg = trimmed.reduce((s, v) => s + v.cents, 0) / trimmed.length;
