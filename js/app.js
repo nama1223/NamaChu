@@ -1,12 +1,12 @@
 /* NamaChu — app entry point */
 
-import { initI18n, setLang, applyI18n, t } from './i18n.js';
+import { initI18n, setLang, applyI18n, t, getLang } from './i18n.js';
 import { showToast, closeModal, openModal, getInstrument, lsSet } from './utils.js';
 import { startMic, stopMic, isMicRunning, setMinRms, setClarityThreshold, resumeAudioIfSuspended } from './audio.js';
 import { initTuner, onPitch as tunerOnPitch, setTunerConcertPitch, setTunerNoteStyle, setTunerInstrument, setTunerClarityThreshold, setTunerDisplayTrans, setTunerInTuneCents, toggleFullColor, toggleRefPitch, stepRefPitch, stopRefPitchTone, toggleSoundBack, stopSoundBack } from './tuner.js';
 import { initRecord, onRecordPitch, toggleRecording, togglePlayback, clearRecording, saveRecording, confirmSaveRecording, showRecordList, hideRecordList, loadRecording, deleteRecording, setRecordInstrument, setRecordConcertPitch, setRecordNoteStyle, setRecordSilenceGrace, setRecordRepairCallback, setRecordPreStartHook, setRecordInTuneCents, stopPlaybackIfPlaying } from './record.js';
 import { initScale, toggleScaleMeasure, clearScaleData, exportScaleData, importScaleData, deleteDataset, onScalePitch, setScaleInstrument, setScaleConcertPitch, setScaleNoteStyle, setScaleClarityThreshold, setScaleInTuneCents, confirmScaleDataset, switchScaleView } from './scale.js';
-import { initSettings, getSettings, onModalFamilyChange, onModalInstrumentChange, openInstrumentModal, adjustConcertPitch, adjustInTuneCents, getInTuneCents, getRangeLevel, buildAllRangePickers, onNoteStyleChange, onDisplayTransChange, onMicDeviceChange, onMicDeviceChangeTuner, onMinVolumeChange, onClarityChange, exportAllData, importData, clearAllData, doClearAllData, applyThemeUI, minVolumeToRms, clarityToThreshold, getDisplayTrans, refreshMicDevices, toggleCard, applyCalibratedSensitivity, getSilenceGrace, refreshSettingsUI, initWakeLock, onWakeLockToggle } from './settings.js';
+import { initSettings, getSettings, onModalFamilyChange, onModalInstrumentChange, openInstrumentModal, adjustConcertPitch, adjustInTuneCents, getInTuneCents, getRangeLevel, buildAllRangePickers, onNoteStyleChange, onDisplayTransChange, onMicDeviceChange, onMicDeviceChangeTuner, onMinVolumeChange, onClarityChange, exportAllData, importData, clearAllData, applyThemeUI, minVolumeToRms, clarityToThreshold, getDisplayTrans, refreshMicDevices, toggleCard, applyCalibratedSensitivity, getSilenceGrace, refreshSettingsUI, initWakeLock, onWakeLockToggle } from './settings.js';
 import { initCalibration, openCalibration, closeCalibration, startCalibrationRecord, stopCalibrationRecord, restartCalibrationRecord, applyCalibration } from './calibration.js';
 import { initExtInput, openExtInputModal, closeExtInputModal, retryExtInput, saveExtInput } from './extInput.js';
 import { zoomRecordIn, zoomRecordOut, seekToStart } from './record.js';
@@ -193,6 +193,15 @@ function init() {
 function exposeGlobals() {
   const g = window;
   g.switchTab = switchTab;
+  // NamaTutorial 共通キット用の橋渡し（tutorial/config.js の bridge 名と一致させる）
+  g.NamaChuTutorialBridge = {
+    navigate(id) { switchTab(id); },
+    currentPage() { return _currentTab; },
+    snapshotKeys() { return Object.keys(localStorage).filter(k => k.startsWith('namaChu_')); },
+    language() { return getLang(); },
+    openPitchCard() { const c = document.getElementById('card-pitch'); if (c && c.classList.contains('collapsed')) toggleCard('card-pitch'); },
+    openSensitivityCard() { const c = document.getElementById('card-sensitivity'); if (c && c.classList.contains('collapsed')) toggleCard('card-sensitivity'); },
+  };
   g.toggleMic = toggleMic;
   g.toggleFullColor = toggleFullColor;
   g.toggleRefPitch = toggleRefPitch;
@@ -220,7 +229,6 @@ function exposeGlobals() {
   g.exportAllData = exportAllData;
   g.importData = importData;
   g.clearAllData = clearAllData;
-  g.doClearAllData = doClearAllData;
   g.applyThemeUI = applyThemeUI;
   g.onWakeLockToggle = onWakeLockToggle;
 

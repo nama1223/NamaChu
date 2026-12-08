@@ -1,5 +1,5 @@
 // バージョンを上げると古いキャッシュが破棄される
-const VERSION = 'v36';
+const VERSION = 'v37';
 const CACHE_NAME = `namachu-cache-${VERSION}`;
 
 const urlsToCache = [
@@ -27,6 +27,28 @@ const urlsToCache = [
   './js/tuner.js',
   './js/utils.js',
   './js/extInput.js',
+  './tutorial/nama-tutorial.js',
+  './tutorial/nama-tutorial.css',
+  './tutorial/config.js',
+  './tutorial/img/tutorial-button.png',
+  './tutorial/img/N_decay.webp',
+  './tutorial/img/N_down.webp',
+  './tutorial/img/N_down_left.webp',
+  './tutorial/img/N_down_right.webp',
+  './tutorial/img/N_fainted.webp',
+  './tutorial/img/N_left.webp',
+  './tutorial/img/N_panic.webp',
+  './tutorial/img/N_question.webp',
+  './tutorial/img/N_right.webp',
+  './tutorial/img/N_run.webp',
+  './tutorial/img/N_sparkle.webp',
+  './tutorial/img/N_thinking.webp',
+  './tutorial/img/N_thumbs_up.webp',
+  './tutorial/img/N_up.webp',
+  './tutorial/img/N_up_left.webp',
+  './tutorial/img/N_up_right.webp',
+  './tutorial/img/N_wave.webp',
+  './tutorial/img/N_yay.webp',
 ];
 
 self.addEventListener('install', (event) => {
