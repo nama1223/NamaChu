@@ -40,7 +40,7 @@
   <link rel="stylesheet" href="css/record.css">
   <link rel="stylesheet" href="css/scale.css">
   <link rel="stylesheet" href="css/settings.css">
-  <link rel="stylesheet" href="tutorial/nama-tutorial.css?v=26">
+  <link rel="stylesheet" href="tutorial/nama-tutorial.css?v=27">
 </head>
 <body>
 
@@ -278,7 +278,7 @@
         <div style="text-align:center;font-size:0.75rem;opacity:0.6;margin-top:4px;">Hz (A4)</div>
         <div class="setting-row" style="margin-top:12px;">
           <label data-i18n="label_in_tune_range">チューニング許容範囲</label>
-          <div class="stepper-ui" style="justify-content:flex-end;flex:0 0 auto;">
+          <div class="stepper-ui" id="inTuneStepper" style="justify-content:flex-end;flex:0 0 auto;">
             <button onclick="adjustInTuneCents(-1)">−</button>
             <span id="inTuneCentsVal">±5 ¢</span>
             <button onclick="adjustInTuneCents(+1)">＋</button>
@@ -490,7 +490,13 @@
 <div class="modal-overlay" id="scaleHelpModal" onclick="if(event.target===this)closeModal('scaleHelpModal')">
   <div class="modal-content">
     <h2 data-i18n="help_scale_title">楽器測定とは</h2>
-    <p data-i18n="help_scale_body">楽器固有の音程の癖を記録します。各音を3回吹くと平均値を記録します。吹き始めと吹き終わりは除外されます。好きな音から好きな順序で測定できます。</p>
+    <p data-i18n="help_scale_body">楽器固有の音程の癖（音ごとにどれだけ高いか・低いか）を記録する機能です。音域の全ての音を測ると、その楽器の傾向がグラフで見えるようになります。</p>
+    <h3 data-i18n="help_scale_h_how">測り方</h3>
+    <p data-i18n="help_scale_how">「測定開始」を押してから、測りたい音を吹くだけで自動で取り込まれます。好きな音から、好きな順序で測れます。1つの音につき3回測ると、その音のずれ（セント）が確定します。測り直したい音は、もう一度吹けば新しい3回で記録し直されます。</p>
+    <h3 data-i18n="help_scale_h_rule">1回の測定として数える決まり</h3>
+    <p data-i18n="help_scale_rule">1回として認められるのは、450ms（0.45秒）以上続いた音だけです。短く吹いた音は数えられません。取り込んだ音は、吹き始めと吹き終わりの不安定な部分（前20％・後ろ10％）を取り除き、真ん中だけを平均します。短く吹くより、まっすぐ長く吹く方が正確に測れます。</p>
+    <h3 data-i18n="help_scale_h_result">結果の見方と比較</h3>
+    <p data-i18n="help_scale_result">測った音はグラフ（リスト表示にも切り替えられます）に、基準からのずれがセント単位で並びます。測定を終えると名前を付けて保存でき、保存した記録は色分けしてグラフに重ねられます。記録をファイルに書き出したり読み込んだりもできるので、楽器ごとの違いやリード・マウスピースを変えた時の違いの確認、他の演奏者の記録と重ねて音程を合わせる時の参考などに使えます。</p>
     <div class="modal-buttons">
       <button onclick="closeModal('scaleHelpModal')" data-i18n="btn_close">閉じる</button>
     </div>
@@ -568,7 +574,7 @@
 </div>
 
 <script type="module" src="js/app.js"></script>
-<script src="tutorial/config.js?v=26"></script>
-<script src="tutorial/nama-tutorial.js?v=26"></script>
+<script src="tutorial/config.js?v=27"></script>
+<script src="tutorial/nama-tutorial.js?v=27"></script>
 </body>
 </html>

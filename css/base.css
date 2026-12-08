@@ -319,9 +319,12 @@ button {
   padding: 20px;
   width: 90%;
   max-width: 360px;
+  max-height: 85vh;
+  overflow-y: auto;
   color: var(--text-color);
 }
 .modal-content h2 { margin: 0 0 12px; font-size: 1.1rem; }
+.modal-content h3 { margin: 14px 0 6px; font-size: 0.95rem; }
 .modal-content p { font-size: 0.9rem; line-height: 1.6; }
 .modal-buttons {
   display: flex;
