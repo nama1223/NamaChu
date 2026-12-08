@@ -19,29 +19,29 @@ window.NAMA_TUTORIAL_CONFIG = {
       id: 'tuner', page: 'tuner', title: 'チューナー', desc: '音の合わせ方と、時間で見るグラフ', icon: 'yay', since: 1,
       steps: [
         { page: 'tuner', pose: 'wave', text: 'チューナーの章ナマ。音を出して、針と色で合わせる画面ナマ。この章で変えた内容は、終わったら元に戻りナマ。' },
-        { page: 'tuner', target: '.meter-wrapper', pose: 'point', text: 'アナログメーターがナマ。針が中央の0に合うように音程を調整しナマ。左が低い（♭）、右が高い（♯）ナマ。' },
-        { page: 'tuner', target: '.note-display', pose: 'point', text: '音名とセント（ズレの大きさ）と周波数の表示がナマ。合っているかどうかは色でも分かりナマ。' },
-        { page: 'tuner', target: '#micToggleBtn', pose: 'point', text: 'マイクのオン／オフはこの🎤ボタンがナマ。オンにすると聞き取りが始まりナマ。' },
-        { page: 'tuner', target: '#refPitchPicker', mode: 'free', pose: 'point', text: '基準音の音名表示がナマ。上下に転がす（スクロール／スワイプ）と、基準にする音を変えられナマ。試しに転がしてみるナマ。' },
+        { page: 'tuner', target: '.meter-wrapper', pose: 'point', text: 'ここがアナログメーターナマ。針が中央の0に合うように音程を調整しナマ。左が低い（♭）、右が高い（♯）ナマ。' },
+        { page: 'tuner', target: '.note-display', pose: 'point', text: 'ここが音名とセント（ズレの大きさ）と周波数の表示ナマ。合っているかどうかは色でも分かりナマ。' },
+        { page: 'tuner', target: '#micToggleBtn', pose: 'point', text: 'マイクのオン／オフはこの🎤ボタンナマ。オンにすると聞き取りが始まりナマ。' },
+        { page: 'tuner', target: '#refPitchPicker', mode: 'free', pose: 'point', text: 'ここが基準音の音名表示ナマ。上下に転がす（スクロール／スワイプ）と、基準にする音を変えられナマ。試しに転がしてみるナマ。' },
         { page: 'tuner', target: ['#refPitchBtn', '#soundBackBtn'], pose: 'point', text: '「基準音」は基準の音を鳴らすボタン、「返音」は今聞き取った音をそのまま鳴らし返すボタンナマ。合わせ具合を耳で確かめる時に使いナマ。' },
-        { page: 'tuner', target: '#fullColorBtn', pose: 'point', text: '「全面色」は、画面全体がズレ具合に応じた色に変わる表示がナマ。楽器から目を離していても、合っているかどうかが色で分かりナマ。' },
-        { page: 'tuner', target: '#timeGraph', pose: 'point', text: '下のグラフは、音のズレ（セント）の時間変化がナマ。「瞬間」ではなく、音がどう揺れて、どう落ち着いたかが見えナマ。このアプリの売りナマ。' },
-        { page: 'tuner', target: '#instrumentBadge', mode: 'tap', pose: 'point', text: '楽器のバッジがナマ。押すと楽器の選択画面が開きナマ。楽器の種類と音域レベルを選ぶと、移調と音域がその楽器に合いナマ。開いてみるナマ。閉じる時は「閉じる」ナマ。' },
-        { page: 'tuner', target: '#rangePicker-tuner', pose: 'point', text: '音域レベルの切り替えがナマ。楽器の音域のうち、どの範囲を主に使うかを転がして選べナマ。' },
-        { page: 'tuner', target: '#concertPitchBadge', pose: 'point', text: 'コンサートピッチの表示がナマ（A＝442Hzなど）。設定タブで変えられナマ。' },
-        { page: 'tuner', target: '#micDeviceSelectTuner', pose: 'point', text: 'マイク入力の切り替えがナマ。外付けマイクやインターフェースを使う時は、ここで選べナマ。' }
+        { page: 'tuner', target: '#fullColorBtn', pose: 'point', text: '「全面色」は、画面全体がズレ具合に応じた色に変わる表示ナマ。楽器から目を離していても、合っているかどうかが色で分かりナマ。' },
+        { page: 'tuner', target: '#timeGraph', pose: 'point', text: '下のグラフは、音のズレ（セント）の時間変化ナマ。「瞬間」ではなく、音がどう揺れて、どう落ち着いたかが見えナマ。このアプリの売りナマ。' },
+        { page: 'tuner', target: '#instrumentBadge', mode: 'tap', pose: 'point', text: 'ここが楽器のバッジナマ。押すと楽器の選択画面が開きナマ。楽器の種類と音域レベルを選ぶと、移調と音域がその楽器に合いナマ。開いてみるナマ。閉じる時は「閉じる」ナマ。' },
+        { page: 'tuner', target: '#rangePicker-tuner', pose: 'point', text: 'ここが音域レベルの切り替えナマ。楽器の音域のうち、どの範囲を主に使うかを転がして選べナマ。' },
+        { page: 'tuner', target: '#concertPitchBadge', pose: 'point', text: 'ここがコンサートピッチの表示ナマ（A＝442Hzなど）。設定タブで変えられナマ。' },
+        { page: 'tuner', target: '#micDeviceSelectTuner', pose: 'point', text: 'ここがマイク入力の切り替えナマ。外付けマイクやインターフェースを使う時は、ここで選べナマ。' }
       ]
     },
     {
       id: 'record', page: 'record', title: '音階記録', desc: '吹いた音の流れを記録して見返す', icon: 'sparkle', since: 1,
       steps: [
         { page: 'record', pose: 'wave', text: '音階記録の章ナマ。吹いた音の流れをそのまま記録して、後から見返す画面ナマ。この章で変えた内容は、終わったら元に戻りナマ。' },
-        { page: 'record', target: '#recBtn', pose: 'point', text: '録音ボタンがナマ。押すと記録が始まって、吹いた音が音の高さごとに線で残りナマ。マイクがオンになっていないと記録できナマ。' },
-        { page: 'record', target: '#recordCanvas', pose: 'point', text: '記録の表示がナマ。縦が音の高さ、横が時間ナマ。音の移り変わりがそのまま線になりナマ。' },
-        { page: 'record', target: ['#toStartBtn', '#playBackBtn'], pose: 'point', text: '再生まわりがナマ。▶で記録した流れを再生できて、⏮で最初に戻りナマ。' },
-        { page: 'record', target: ['#zoomOutBtn', '#zoomInBtn'], mode: 'free', pose: 'point', text: '拡大と縮小がナマ。時間の表示幅を変えられナマ。試しに押してみるナマ。' },
-        { page: 'record', target: ['#saveRecordBtn', '#loadRecordBtn'], pose: 'point', text: '記録の保存と読み込みがナマ。💾で今の記録に名前を付けて残せて、📂で呼び戻せナマ。' },
-        { page: 'record', target: '#clearRecBtn', pose: 'point', text: '✕は記録の消去がナマ。今の記録が消えるので注意しナマ。' },
+        { page: 'record', target: '#recBtn', pose: 'point', text: 'ここが録音ボタンナマ。押すと記録が始まって、吹いた音が音の高さごとに線で残りナマ。マイクがオンになっていないと記録できナマ。' },
+        { page: 'record', target: '#recordCanvas', pose: 'point', text: 'ここが記録の表示ナマ。縦が音の高さ、横が時間ナマ。音の移り変わりがそのまま線になりナマ。' },
+        { page: 'record', target: ['#toStartBtn', '#playBackBtn'], pose: 'point', text: 'ここが再生まわりナマ。▶で記録した流れを再生できて、⏮で最初に戻りナマ。' },
+        { page: 'record', target: ['#zoomOutBtn', '#zoomInBtn'], mode: 'free', pose: 'point', text: 'ここが拡大と縮小ナマ。時間の表示幅を変えられナマ。試しに押してみるナマ。' },
+        { page: 'record', target: ['#saveRecordBtn', '#loadRecordBtn'], pose: 'point', text: 'ここが記録の保存と読み込みナマ。💾で今の記録に名前を付けて残せて、📂で呼び戻せナマ。' },
+        { page: 'record', target: '#clearRecBtn', pose: 'point', text: '✕は記録の消去ナマ。今の記録が消えるので注意しナマ。' },
         { page: 'record', target: '#rangePicker-record', pose: 'point', text: 'こっちにも音域レベルがありナマ。記録の表示範囲を切り替えナマ。' }
       ]
     },
@@ -51,11 +51,11 @@ window.NAMA_TUTORIAL_CONFIG = {
         { page: 'scale', pose: 'wave', text: '楽器測定の章ナマ。楽器の全音域を1音ずつ測って、その楽器の音程の癖を丸ごと記録する機能ナマ。この章で変えた内容は、終わったら元に戻りナマ。' },
         { page: 'scale', target: '#scaleInstrumentBtn', pose: 'point', text: 'まず楽器を選ぶナマ。測る音の範囲が、その楽器の音域に合いナマ。' },
         { page: 'scale', target: '#scaleMiniTuner', pose: 'point', text: '測定の前に、まず基準音（A4など）で普通にチューニングしナマ。ここの小さなチューナーで合わせナマ。' },
-        { page: 'scale', target: '#scaleStartBtn', pose: 'point', text: '「スタート」で測定開始がナマ。音域の順に、1音ずつ吹いていきナマ。' },
-        { page: 'scale', pose: 'point', text: '1つの音につき3回測って平均する決まりがナマ。測定を始めると音名の下に点が3つ出るので、点が3つ灯るまで同じ音を3回吹きナマ。' },
-        { page: 'scale', pose: 'thinking', text: '測り方の約束がナマ。1回の測定として認められるのは、450ms以上続いた音だけナマ。取り込んだ音は、吹き始めの不安定な部分を避けるため、前20％と後ろ10％を切り捨てて、真ん中を平均しナマ。短く吹くより、まっすぐ長く吹く方が正確に測れナマ。' },
-        { page: 'scale', target: '.scale-view-tabs', pose: 'point', text: '結果の表示はグラフとリストの2通りがナマ。グラフは音域全体の癖が一目で分かり、リストは数字で確認できナマ。' },
-        { page: 'scale', target: '#scaleCompareSection', pose: 'point', text: '比較の欄がナマ。測定結果を「保存」でファイルに残すと、別の日の測定と並べて比べられナマ。楽器の変化や、リード・マウスピースを変えた時の違いを見るのに使いナマ。' },
+        { page: 'scale', target: '#scaleStartBtn', pose: 'point', text: '「スタート」で測定開始ナマ。音域の順に、1音ずつ吹いていきナマ。' },
+        { page: 'scale', pose: 'point', text: '1つの音につき3回測って平均する決まりナマ。測定を始めると音名の下に点が3つ出るので、点が3つ灯るまで同じ音を3回吹きナマ。' },
+        { page: 'scale', pose: 'thinking', text: '測り方の約束ナマ。1回の測定として認められるのは、450ms以上続いた音だけナマ。取り込んだ音は、吹き始めの不安定な部分を避けるため、前20％と後ろ10％を切り捨てて、真ん中を平均しナマ。短く吹くより、まっすぐ長く吹く方が正確に測れナマ。' },
+        { page: 'scale', target: '.scale-view-tabs', pose: 'point', text: '結果の表示はグラフとリストの2通りナマ。グラフは音域全体の癖が一目で分かり、リストは数字で確認できナマ。' },
+        { page: 'scale', target: '#scaleCompareSection', pose: 'point', text: 'ここが比較の欄ナマ。測定結果を「保存」でファイルに残すと、別の日の測定と並べて比べられナマ。楽器の変化や、リード・マウスピースを変えた時の違いを見るのに使いナマ。' },
         { page: 'scale', target: '#scaleHelpBtn', pose: 'point', text: '右上の「？」には、この測定の詳しい説明がありナマ。' }
       ]
     },
@@ -63,17 +63,17 @@ window.NAMA_TUTORIAL_CONFIG = {
       id: 'settings', page: 'settings', title: '設定', desc: 'アプリ全体の細かい調整', icon: 'yay', since: 1, keepChanges: true,
       steps: [
         { page: 'settings', pose: 'wave', text: '設定の章ナマ。カードの見出しを押すと中身が開閉しナマ。代表的なものを順に案内しナマ。この章での変更は、そのまま残りナマ。' },
-        { page: 'settings', target: '#wakeLockPanel', pose: 'point', text: 'スリープ防止がナマ。オンにすると、練習中に画面が勝手に消えなくなりナマ。' },
-        { page: 'settings', target: '#concertPitchVal', mode: 'free', pose: 'point', prepare: 'openPitchCard', text: 'コンサートピッチがナマ。A4の周波数を決めナマ。所属する団体の基準（442Hzなど）に合わせておきナマ。試しに−と＋を押してみるナマ。' },
-        { page: 'settings', target: '#inTuneCentsVal', pose: 'point', prepare: 'openPitchCard', text: 'チューニング許容範囲がナマ。±何セントまでを「合っている」とみなすかの決まりがナマ。' },
-        { page: 'settings', target: '#card-notestyle', pose: 'point', text: '音名表記のカードがナマ。C D E…とドレミの切り替えと、表示移調（B♭管などの楽器用に、表示する音名をずらす設定）がありナマ。' },
-        { page: 'settings', target: '#card-mic', pose: 'point', text: 'マイク入力のカードがナマ。使用するマイクやインターフェースを選べナマ。' },
-        { page: 'settings', target: '#card-theme', pose: 'point', text: 'テーマのカードがナマ。アプリ全体の配色を変えられナマ。' },
-        { page: 'settings', target: '#minVolumeSlider', mode: 'free', pose: 'point', prepare: 'openSensitivityCard', text: 'マイク感度／閾値がナマ。小さい音を拾う下限（最小音量）と、音として認める確かさ（クラリティ閾値）を決めナマ。試しにスライダーを動かしてみるナマ。' },
-        { page: 'settings', pose: 'thumbs_up', text: '感度で困ったら「感度の自動調整」がナマ。周りの静かさと楽器の音量を実際に測って、ちょうどよい感度を自動で決めてくれナマ。同じカードの中にありナマ。' },
-        { page: 'settings', target: '#card-extinput', pose: 'point', text: '外部機器の設定のカードがナマ。キーボードやMIDI機器などの合図で、再生／停止などを操作できナマ。' },
-        { page: 'settings', target: '#card-data', pose: 'point', text: 'データ管理のカードがナマ。全データの出力・インポート・全消去がありナマ。機種変更の時の引き継ぎはここからナマ。' },
-        { page: 'settings', target: '#card-install', pose: 'point', text: 'アプリのインストールのカードがナマ。端末のホーム画面に置くためのボタンがありナマ。' }
+        { page: 'settings', target: '#wakeLockPanel', pose: 'point', text: 'ここがスリープ防止ナマ。オンにすると、練習中に画面が勝手に消えなくなりナマ。' },
+        { page: 'settings', target: '#concertPitchVal', mode: 'free', pose: 'point', prepare: 'openPitchCard', text: 'ここがコンサートピッチナマ。A4の周波数を決めナマ。所属する団体の基準（442Hzなど）に合わせておきナマ。試しに−と＋を押してみるナマ。' },
+        { page: 'settings', target: '#inTuneCentsVal', pose: 'point', prepare: 'openPitchCard', text: 'ここがチューニング許容範囲ナマ。±何セントまでを「合っている」とみなすかの決まりナマ。' },
+        { page: 'settings', target: '#card-notestyle', pose: 'point', text: 'ここが音名表記のカードナマ。C D E…とドレミの切り替えと、表示移調（B♭管などの楽器用に、表示する音名をずらす設定）がありナマ。' },
+        { page: 'settings', target: '#card-mic', pose: 'point', text: 'ここがマイク入力のカードナマ。使用するマイクやインターフェースを選べナマ。' },
+        { page: 'settings', target: '#card-theme', pose: 'point', text: 'ここがテーマのカードナマ。アプリ全体の配色を変えられナマ。' },
+        { page: 'settings', target: '#minVolumeSlider', mode: 'free', pose: 'point', prepare: 'openSensitivityCard', text: 'ここがマイク感度／閾値ナマ。小さい音を拾う下限（最小音量）と、音として認める確かさ（クラリティ閾値）を決めナマ。試しにスライダーを動かしてみるナマ。' },
+        { page: 'settings', pose: 'thumbs_up', text: '感度で困ったら「感度の自動調整」ナマ。周りの静かさと楽器の音量を実際に測って、ちょうどよい感度を自動で決めてくれナマ。同じカードの中にありナマ。' },
+        { page: 'settings', target: '#card-extinput', pose: 'point', text: 'ここが外部機器の設定のカードナマ。キーボードやMIDI機器などの合図で、再生／停止などを操作できナマ。' },
+        { page: 'settings', target: '#card-data', pose: 'point', text: 'ここがデータ管理のカードナマ。全データの出力・インポート・全消去がありナマ。機種変更の時の引き継ぎはここから行いナマ。' },
+        { page: 'settings', target: '#card-install', pose: 'point', text: 'ここがアプリのインストールのカードナマ。端末のホーム画面に置くためのボタンがありナマ。' }
       ]
     }
   ],
