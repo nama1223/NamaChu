@@ -1,7 +1,9 @@
 /* NamaChu — Web Audio API + pitch detection (YIN algorithm) */
 
 const SAMPLE_RATE_DEFAULT = 44100;
-const BUFFER_SIZE = 2048;
+// 低音域（ユーフォニアム低音は60Hz前後）では2048サンプルだと周期が1回強しか
+// 窓に入らず認識が途切れるため、4096に拡大。計算量が増える分、検出は約30回/秒に間引く
+const BUFFER_SIZE = 4096;
 const YIN_THRESHOLD = 0.10;
 
 let audioCtx = null;
@@ -89,6 +91,7 @@ export function setMinRms(v) { minRms = v; }
 export function setClarityThreshold(v) { clarityThreshold = v; }
 
 let _buf = null;
+let _lastDetectAt = 0;
 function _loop() {
   if (!_running) return;
   requestAnimationFrame(_loop);
@@ -108,6 +111,9 @@ function _loop() {
   // 校正用フック: コピーを渡して保存できるようにする
   if (_rawFrameCallback) _rawFrameCallback(_buf, rms);
   if (rms < minRms) { _onPitch?.(null, 0, rms); return; }
+  const now = performance.now();
+  if (now - _lastDetectAt < 33) return;
+  _lastDetectAt = now;
   const sampleRate = audioCtx?.sampleRate || SAMPLE_RATE_DEFAULT;
   const result = yinDetect(_buf, sampleRate);
   _onPitch?.(result.freq, result.clarity, rms);
