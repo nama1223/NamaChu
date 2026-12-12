@@ -35,7 +35,14 @@ export async function startMic(onPitch) {
   _onPitch = onPitch;
 
   audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  const audioConstraints = _deviceId ? { deviceId: { exact: _deviceId } } : true;
+  // スマホ内蔵マイクでは既定のノイズ抑制・エコーキャンセル・自動ゲインが
+  // 持続する楽器音をノイズ扱いして途切れさせるため、明示的に切る
+  const audioConstraints = {
+    echoCancellation: false,
+    noiseSuppression: false,
+    autoGainControl: false,
+    ...(_deviceId ? { deviceId: { exact: _deviceId } } : {}),
+  };
   micStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: false });
 
   sourceNode = audioCtx.createMediaStreamSource(micStream);
