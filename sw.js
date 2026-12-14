@@ -1,5 +1,5 @@
 // バージョンを上げると古いキャッシュが破棄される
-const VERSION = 'v44';
+const VERSION = 'v45';
 const CACHE_NAME = `namachu-cache-${VERSION}`;
 
 const urlsToCache = [

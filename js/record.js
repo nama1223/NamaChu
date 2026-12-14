@@ -1,7 +1,7 @@
 /* NamaChu — 記録タブ */
 
 import { freqToMidi, midiToNoteInfo, noteName, clamp, formatTime, defaultSaveName, lsGet, lsSet, lsDel, lsKeys, showToast, openModal, closeModal } from './utils.js';
-import { playSynthSequence } from './audio.js';
+import { playSynthSequence, getMicStream, getSampleRate } from './audio.js';
 import { t } from './i18n.js';
 
 // ---- Constants ----
@@ -52,6 +52,71 @@ let _pointerDownX = 0;
 let _pointerDownY = 0;
 let _pointerDownTime = 0;
 let _seekMs = null; // タップした位置の時間（ms）
+
+// デバッグ記録: 録音中の判定フレーム＋マイク音声＋確定イベントを1ファイルで出す
+let _debugOn = false;
+let _debugFrames = [];
+let _debugRecorder = null;
+let _debugChunks = [];
+
+export function toggleRecordDebug() {
+  _debugOn = !_debugOn;
+  const btn = document.getElementById('recordDebugBtn');
+  if (btn) {
+    btn.classList.toggle('recording', _debugOn);
+    btn.textContent = _debugOn ? 'デバッグ記録ON' : 'デバッグ記録';
+  }
+  showToast(_debugOn ? 'デバッグ記録ON: 録音停止時に判定データ＋音声を書き出します' : 'デバッグ記録OFF');
+}
+
+function _debugStart() {
+  if (!_debugOn) return;
+  _debugFrames = [];
+  _debugChunks = [];
+  const stream = getMicStream();
+  if (stream && window.MediaRecorder) {
+    try {
+      _debugRecorder = new MediaRecorder(stream);
+      _debugRecorder.ondataavailable = e => { if (e.data.size) _debugChunks.push(e.data); };
+      _debugRecorder.start();
+    } catch { _debugRecorder = null; }
+  }
+}
+
+async function _debugFinish() {
+  if (!_debugOn) return;
+  let audioBase64 = null, audioMime = null;
+  if (_debugRecorder) {
+    const rec = _debugRecorder;
+    _debugRecorder = null;
+    await new Promise(res => { rec.onstop = res; try { rec.stop(); } catch { res(); } });
+    if (_debugChunks.length) {
+      const blob = new Blob(_debugChunks, { type: rec.mimeType || 'audio/webm' });
+      audioMime = blob.type;
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      let bin = '';
+      for (let i = 0; i < buf.length; i += 32768) bin += String.fromCharCode(...buf.subarray(i, i + 32768));
+      audioBase64 = btoa(bin);
+    }
+  }
+  const pkg = {
+    app: 'NamaChu record debug', version: 1,
+    recordedAt: new Date().toISOString(),
+    concertPitch: _concertPitch, sampleRate: getSampleRate(),
+    instrument: _instrument ? { id: _instrument.id, loMidi: _instrument.loMidi, hiMidi: _instrument.hiMidi } : null,
+    silenceGraceMs: _silenceGraceMs,
+    frames: _debugFrames,   // {t,freq,clarity,valid}
+    events: recordEvents,
+    audioMime, audioBase64,
+  };
+  const blob = new Blob([JSON.stringify(pkg)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'NamaChu_record_debug_' + Date.now() + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('デバッグ記録を書き出しました');
+}
 
 // ---- Watchdog ----
 let _lastAudioFrameMs = 0;    // onRecordPitch が最後に呼ばれた時刻
@@ -287,6 +352,7 @@ function startRecording() {
   document.getElementById('recBtn')?.classList.add('recording');
   document.getElementById('playBackBtn').disabled = true;
   updateTimeBar(0, 0);
+  _debugStart();
   _startWatchdog();
 }
 
@@ -299,6 +365,7 @@ function stopRecording() {
   const totalMs = getTotalDuration();
   updateTimeBar(totalMs, totalMs);
   document.getElementById('playBackBtn').disabled = recordEvents.length === 0;
+  _debugFinish();
 }
 
 // 冒頭の無音時間が 1 秒を超える場合、1 秒に揃える
@@ -357,6 +424,14 @@ export function onRecordPitch(freq, clarity, clarityThreshold) {
   const now = performance.now();
   _lastAudioFrameMs = now; // watchdog リセット
   const timeMs = now - recordStartTime;
+  if (_debugOn) {
+    _debugFrames.push({
+      t: Math.round(timeMs),
+      freq: freq ? Math.round(freq * 10) / 10 : null,
+      clarity: Math.round((clarity || 0) * 1000) / 1000,
+      valid: !!(freq && clarity >= clarityThreshold),
+    });
+  }
 
   // --- 無音判定 ---
   if (!freq || clarity < clarityThreshold) {

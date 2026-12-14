@@ -219,8 +219,18 @@ export function playSynthSequence(events, onEnd, startOffsetMs = 0) {
     const samples = ev.freqSamples;
     if (samples && samples.length > 1) {
       // Filter to samples after trim point, adjust offsets
-      const validSamples = samples.filter(s => s.offsetMs >= trimMs);
+      let validSamples = samples.filter(s => s.offsetMs >= trimMs);
       if (validSamples.length > 0) {
+        // 生サンプルの暴れ（倍音飛び・ジッタ）がそのままノイズになるため、
+        // 中央値±1半音に丸め、3点中央値で均してから再生する
+        const sorted = validSamples.map(s => s.freq).sort((a, b) => a - b);
+        const center = sorted[Math.floor(sorted.length / 2)];
+        const lo = center * Math.pow(2, -1 / 12), hi = center * Math.pow(2, 1 / 12);
+        const clamped = validSamples.map(s => Math.min(hi, Math.max(lo, s.freq)));
+        validSamples = validSamples.map((s, i) => {
+          const a = clamped[Math.max(0, i - 1)], b = clamped[i], c = clamped[Math.min(clamped.length - 1, i + 1)];
+          return { ...s, freq: [a, b, c].sort((x, y) => x - y)[1] };
+        });
         osc.frequency.setValueAtTime(validSamples[0].freq, t0);
         for (let i = 1; i < validSamples.length; i++) {
           osc.frequency.linearRampToValueAtTime(
