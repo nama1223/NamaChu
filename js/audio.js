@@ -78,6 +78,7 @@ function _onVisibilityChange() {
 }
 
 export function isMicRunning() { return _running; }
+export function getMicStream() { return micStream; }
 
 export async function resumeAudioIfSuspended() {
   if (audioCtx && audioCtx.state === 'suspended') {

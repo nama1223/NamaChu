@@ -2,6 +2,7 @@
 
 import { freqToMidi, midiToNoteInfo, noteName, clamp, lsGet, lsSet, showToast, openModal, closeModal, defaultSaveName } from './utils.js';
 import { t } from './i18n.js';
+import { getMicStream, getSampleRate } from './audio.js';
 
 // ---- Constants ----
 const SHOTS_NEEDED = 3;
@@ -26,6 +27,74 @@ let currentDetectedMidi = null;
 let noteBuffer = [];           // { cents, time } samples for current detection
 let noteOnTime = null;
 let _octavePending = null;     // { midi, since } オクターブ違い候補の保留
+
+// デバッグ記録: 測定中の判定フレーム＋マイク音声を1ファイルにまとめて出す
+let _debugOn = false;
+let _debugFrames = [];
+let _debugStartAt = 0;
+let _debugRecorder = null;
+let _debugChunks = [];
+
+export function toggleScaleDebug() {
+  _debugOn = !_debugOn;
+  const btn = document.getElementById('scaleDebugBtn');
+  if (btn) {
+    btn.classList.toggle('measuring', _debugOn);
+    btn.textContent = _debugOn ? 'デバッグ記録ON' : 'デバッグ記録';
+  }
+  showToast(_debugOn ? 'デバッグ記録ON: 測定停止時に判定データ＋音声を書き出します' : 'デバッグ記録OFF');
+}
+
+function _debugStart() {
+  if (!_debugOn) return;
+  _debugFrames = [];
+  _debugChunks = [];
+  _debugStartAt = performance.now();
+  const stream = getMicStream();
+  if (stream && window.MediaRecorder) {
+    try {
+      _debugRecorder = new MediaRecorder(stream);
+      _debugRecorder.ondataavailable = e => { if (e.data.size) _debugChunks.push(e.data); };
+      _debugRecorder.start();
+    } catch { _debugRecorder = null; }
+  }
+}
+
+async function _debugFinish() {
+  if (!_debugOn) return;
+  let audioBase64 = null, audioMime = null;
+  if (_debugRecorder) {
+    const rec = _debugRecorder;
+    _debugRecorder = null;
+    await new Promise(res => { rec.onstop = res; try { rec.stop(); } catch { res(); } });
+    if (_debugChunks.length) {
+      const blob = new Blob(_debugChunks, { type: rec.mimeType || 'audio/webm' });
+      audioMime = blob.type;
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      let bin = '';
+      for (let i = 0; i < buf.length; i += 32768) bin += String.fromCharCode(...buf.subarray(i, i + 32768));
+      audioBase64 = btoa(bin);
+    }
+  }
+  const pkg = {
+    app: 'NamaChu scale debug', version: 1,
+    recordedAt: new Date().toISOString(),
+    concertPitch: _concertPitch, clarityThreshold: _clarityThreshold,
+    sampleRate: getSampleRate(),
+    instrument: _instrument ? { id: _instrument.id, loMidi: _instrument.loMidi, hiMidi: _instrument.hiMidi } : null,
+    constants: { MIN_NOTE_MS, STABILIZE_MS, OCTAVE_HOLD_MS },
+    frames: _debugFrames,   // {t,freq,clarity,rms,nearest,current,pending}
+    shotsByMidi, results: _currentResults(),
+    audioMime, audioBase64,
+  };
+  const blob = new Blob([JSON.stringify(pkg)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'NamaChu_scale_debug_' + Date.now() + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('デバッグ記録を書き出しました');
+}
 
 // Results: midiNote -> { avg, name }
 let currentResults = {};
@@ -109,6 +178,7 @@ function startMeasure() {
   noteOnTime = null;
   currentDetectedMidi = null;
   _octavePending = null;
+  _debugStart();
 
   document.getElementById('scaleStartBtn')?.classList.add('measuring');
   const span = document.querySelector('#scaleStartBtn span');
@@ -126,6 +196,7 @@ function startMeasure() {
 function stopMeasure() {
   // Commit any in-progress note
   commitNote(performance.now());
+  _debugFinish();
   measuring = false;
   currentDetectedMidi = null;
 
@@ -173,9 +244,20 @@ function _currentResults() {
 }
 
 // ---- Called each audio frame ----
-export function onScalePitch(freq, clarity) {
+export function onScalePitch(freq, clarity, rms) {
   const valid = freq && clarity >= _clarityThreshold;
   const now = performance.now();
+  if (_debugOn && measuring) {
+    _debugFrames.push({
+      t: Math.round(now - _debugStartAt),
+      freq: freq ? Math.round(freq * 10) / 10 : null,
+      clarity: Math.round((clarity || 0) * 1000) / 1000,
+      rms: rms != null ? Math.round(rms * 10000) / 10000 : null,
+      nearest: valid ? Math.round(freqToMidi(freq, _concertPitch)) : null,
+      current: currentDetectedMidi,
+      pending: _octavePending ? _octavePending.midi : null,
+    });
+  }
 
   // ミニチューナーグラフ用バッファ更新（測定前のみ）
   if (!measuring) {

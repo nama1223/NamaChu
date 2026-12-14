@@ -5,7 +5,7 @@ import { showToast, closeModal, openModal, getInstrument, lsSet } from './utils.
 import { startMic, stopMic, isMicRunning, setMinRms, setClarityThreshold, resumeAudioIfSuspended } from './audio.js';
 import { initTuner, onPitch as tunerOnPitch, setTunerConcertPitch, setTunerNoteStyle, setTunerInstrument, setTunerClarityThreshold, setTunerDisplayTrans, setTunerInTuneCents, toggleFullColor, toggleRefPitch, stepRefPitch, stopRefPitchTone, toggleSoundBack, stopSoundBack } from './tuner.js';
 import { initRecord, onRecordPitch, toggleRecording, togglePlayback, clearRecording, saveRecording, confirmSaveRecording, showRecordList, hideRecordList, loadRecording, deleteRecording, setRecordInstrument, setRecordConcertPitch, setRecordNoteStyle, setRecordSilenceGrace, setRecordRepairCallback, setRecordPreStartHook, setRecordInTuneCents, stopPlaybackIfPlaying } from './record.js';
-import { initScale, toggleScaleMeasure, clearScaleData, exportScaleData, importScaleData, deleteDataset, onScalePitch, setScaleInstrument, setScaleConcertPitch, setScaleNoteStyle, setScaleClarityThreshold, setScaleInTuneCents, confirmScaleDataset, switchScaleView } from './scale.js';
+import { initScale, toggleScaleMeasure, clearScaleData, exportScaleData, importScaleData, deleteDataset, onScalePitch, setScaleInstrument, setScaleConcertPitch, setScaleNoteStyle, setScaleClarityThreshold, setScaleInTuneCents, confirmScaleDataset, switchScaleView, toggleScaleDebug } from './scale.js';
 import { initSettings, getSettings, onModalFamilyChange, onModalInstrumentChange, openInstrumentModal, adjustConcertPitch, adjustInTuneCents, getInTuneCents, getRangeLevel, buildAllRangePickers, onNoteStyleChange, onDisplayTransChange, onMicDeviceChange, onMicDeviceChangeTuner, onMinVolumeChange, onClarityChange, exportAllData, importData, clearAllData, applyThemeUI, minVolumeToRms, clarityToThreshold, getDisplayTrans, refreshMicDevices, toggleCard, applyCalibratedSensitivity, getSilenceGrace, refreshSettingsUI, initWakeLock, onWakeLockToggle } from './settings.js';
 import { initCalibration, openCalibration, closeCalibration, startCalibrationRecord, stopCalibrationRecord, restartCalibrationRecord, applyCalibration } from './calibration.js';
 import { initExtInput, openExtInputModal, closeExtInputModal, retryExtInput, saveExtInput } from './extInput.js';
@@ -61,7 +61,7 @@ async function toggleMic() {
 function onAudioFrame(freq, clarity, rms) {
   tunerOnPitch(freq, clarity, rms);
   onRecordPitch(freq, clarity, _clarityThreshold);
-  onScalePitch(freq, clarity);
+  onScalePitch(freq, clarity, rms);
 }
 
 // ---- Settings change callback ----
@@ -259,6 +259,7 @@ function exposeGlobals() {
   g.deleteDataset = deleteDataset;
   g.confirmScaleDataset = confirmScaleDataset;
   g.switchScaleView = switchScaleView;
+  g.toggleScaleDebug = toggleScaleDebug;
   g.showScaleHelp = () => openModal('scaleHelpModal');
 
   // External device input
