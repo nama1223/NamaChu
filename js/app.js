@@ -188,6 +188,11 @@ function init() {
 
   // Expose globals for inline HTML onclick handlers
   exposeGlobals();
+
+  // 起動時にマイク一覧を自動更新（「更新」ボタンを押さなくて済むように）。
+  // 機器の抜き差しでも追従する
+  refreshMicDevices();
+  navigator.mediaDevices?.addEventListener?.('devicechange', () => refreshMicDevices());
 }
 
 function exposeGlobals() {

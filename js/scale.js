@@ -9,6 +9,9 @@ const TRIM_RATIO_FRONT = 0.20;
 const TRIM_RATIO_BACK = 0.10;
 const MIN_NOTE_MS = 450;
 const STABILIZE_MS = 150;
+// 倍音を掴むと一瞬だけオクターブ上に飛ぶことがある。オクターブ違いの音は
+// この時間続いた時だけ本物の跳躍として受け入れ、それまでは前の音の続きとして扱う
+const OCTAVE_HOLD_MS = 180;
 
 // ---- State ----
 let _instrument = null;
@@ -22,6 +25,7 @@ let shotsByMidi = {};          // { [midi]: number[] } shots (avg cents) per not
 let currentDetectedMidi = null;
 let noteBuffer = [];           // { cents, time } samples for current detection
 let noteOnTime = null;
+let _octavePending = null;     // { midi, since } オクターブ違い候補の保留
 
 // Results: midiNote -> { avg, name }
 let currentResults = {};
@@ -104,6 +108,7 @@ function startMeasure() {
   noteBuffer = [];
   noteOnTime = null;
   currentDetectedMidi = null;
+  _octavePending = null;
 
   document.getElementById('scaleStartBtn')?.classList.add('measuring');
   const span = document.querySelector('#scaleStartBtn span');
@@ -199,11 +204,29 @@ export function onScalePitch(freq, clarity) {
       return;
     }
 
+    // オクターブ違いは保留: OCTAVE_HOLD_MS 続くまでは前の音の続きとして扱う
+    // （セント値は同じ音名なので、そのまま前の音のサンプルに使える）
+    let noteStart = now;
+    if (currentDetectedMidi !== null && nearest !== currentDetectedMidi
+        && Math.abs(nearest - currentDetectedMidi) % 12 === 0) {
+      if (!_octavePending || _octavePending.midi !== nearest) {
+        _octavePending = { midi: nearest, since: now };
+      }
+      if (now - _octavePending.since < OCTAVE_HOLD_MS) {
+        if (noteOnTime !== null && now - noteOnTime > STABILIZE_MS) {
+          noteBuffer.push({ cents: info.cents, time: now });
+        }
+        return;
+      }
+      noteStart = _octavePending.since;
+    }
+    _octavePending = null;
+
     if (nearest !== currentDetectedMidi) {
       // Note changed — commit previous
       commitNote(now);
       currentDetectedMidi = nearest;
-      noteOnTime = now;
+      noteOnTime = noteStart;
       noteBuffer = [];
 
       const newInfo = midiToNoteInfo(nearest);
@@ -219,6 +242,7 @@ export function onScalePitch(freq, clarity) {
     }
   } else {
     // Silence
+    _octavePending = null;
     if (currentDetectedMidi !== null) {
       commitNote(now);
       currentDetectedMidi = null;
