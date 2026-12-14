@@ -33,6 +33,11 @@ let _playbackTimer = null;
 let _freqEma = null;          // 周波数の指数移動平均（オクターヴ補正用）
 let _octaveShiftCount = 0;    // オクターヴずれが何フレーム連続したか
 let _silenceStartMs = null;   // 直前まで音があり無音に入った時刻（猶予判定用）
+// レガートな音程変化（無音なし）でもイベントを分けるための候補保持
+let _eventCenter = null;  // 現在イベントの中心周波数（EMA）
+let _candMidi = null;
+let _candSamples = [];        // [{timeMs, freq}]
+const PITCH_CHANGE_FRAMES = 4; // 約130ms持続したら音程変化として分割
 
 // ---- Zoom / scroll ----
 const BASE_VIEW_MS = 8000;
@@ -481,12 +486,40 @@ export function onRecordPitch(freq, clarity, clarityThreshold) {
   }
 
   // --- 有効サンプル処理 ---
+  const sampleMidi = Math.round(freqToMidi(safeFreq, _concertPitch));
+  const centsFromCenter = _eventCenter ? Math.abs(1200 * Math.log2(safeFreq / _eventCenter)) : 0;
   if (_lastFreq === null) {
     _lastEventStart = timeMs;
     _freqSamples = [];
+    _eventCenter = safeFreq;
+    _candMidi = null;
+    _candSamples = [];
+  } else if (centsFromCenter > 80) {
+    // 違う音名の候補を保留し、持続したらそこでイベントを分割する
+    // （無音なしのレガート跳躍が前の音に吸収されるのを防ぐ）
+    if (_candMidi !== sampleMidi) { _candMidi = sampleMidi; _candSamples = []; }
+    _candSamples.push({ timeMs, freq: safeFreq });
+    if (_candSamples.length >= PITCH_CHANGE_FRAMES) {
+      const candStart = _candSamples[0].timeMs;
+      finalizeCurrentEvent(recordStartTime + candStart);
+      _lastEventStart = candStart;
+      _freqSamples = _candSamples.map(s => ({ offsetMs: s.timeMs - candStart, freq: s.freq }));
+      _eventCenter = safeFreq;
+      _candMidi = null;
+      _candSamples = [];
+      _lastFreq = safeFreq;
+    }
+    scrollMs = Math.max(0, timeMs - viewMs * 0.75);
+    updateTimeBar(timeMs, timeMs);
+    return;
+  } else if (_candSamples.length) {
+    // 候補が消えた＝一瞬の外れ。保留分は捨てて元の音を続ける
+    _candMidi = null;
+    _candSamples = [];
   }
 
   _lastFreq = safeFreq;
+  if (_eventCenter) _eventCenter *= Math.pow(safeFreq / _eventCenter, 0.1);
   _freqSamples.push({ offsetMs: timeMs - _lastEventStart, freq: safeFreq });
   scrollMs = Math.max(0, timeMs - viewMs * 0.75);
   updateTimeBar(timeMs, timeMs);
