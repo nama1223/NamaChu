@@ -365,12 +365,35 @@ function stopRecording() {
   _stopWatchdog();
   recording = false;
   finalizeCurrentEvent(performance.now());
+  cleanupShortEvents();
   trimLeadingSilence();
   document.getElementById('recBtn')?.classList.remove('recording');
   const totalMs = getTotalDuration();
   updateTimeBar(totalMs, totalMs);
   document.getElementById('playBackBtn').disabled = recordEvents.length === 0;
   _debugFinish();
+}
+
+// 音の変わり目に生じる短い誤判定イベント（90ms未満）を除去し、前後の音へ吸収する
+function cleanupShortEvents() {
+  const out = [];
+  for (let i = 0; i < recordEvents.length; i++) {
+    const ev = recordEvents[i];
+    if (ev.durationMs < 90 && recordEvents.length > 1) {
+      const prev = out[out.length - 1];
+      const next = recordEvents[i + 1];
+      if (prev) prev.durationMs = (next ? next.timeMs : ev.timeMs + ev.durationMs) - prev.timeMs;
+      continue;
+    }
+    const prev = out[out.length - 1];
+    if (prev && prev.midi === ev.midi && ev.timeMs - (prev.timeMs + prev.durationMs) < 120) {
+      prev.durationMs = ev.timeMs + ev.durationMs - prev.timeMs;
+      prev.freqSamples.push(...ev.freqSamples);
+      continue;
+    }
+    out.push(ev);
+  }
+  recordEvents = out;
 }
 
 // 冒頭の無音時間が 1 秒を超える場合、1 秒に揃える
